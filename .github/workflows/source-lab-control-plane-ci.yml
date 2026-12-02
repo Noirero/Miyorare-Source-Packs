@@ -331,3 +331,7 @@ jobs:
           python3 -m py_compile tools/source_pending_approval.py
           python3 tests/test_source_pending_approval.py
           python3 tests/test_multi_provider_partial_onboarding.py
+          python3 tests/test_source_parser_coverage_backfill.py
+          git -C "$RUNNER_TEMP/foundation" rev-parse HEAD
+          SOURCE_LAB_FAMILY_VALIDATOR="$RUNNER_TEMP/foundation/tools/parser_family_plan.py" \
+            python3 tests/test_source_pending_approval_invariant.py
