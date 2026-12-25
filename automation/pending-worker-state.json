@@ -4,7 +4,7 @@
     "promotionRunId": 39020534587,
     "sources": []
   },
-  "lastWorkflowRunId": "51815681450",
+  "lastWorkflowRunId": "51851725192",
   "schemaVersion": 2,
   "sources": {
     "miyorare:inventory-en:18PORNCOMIC": {
@@ -1540,10 +1540,10 @@
     "miyorare:inventory-en:ARCRELIGHT": {
       "adapterFamily": "multi-provider",
       "approvalState": "NOT_READY",
-      "attempts": 2,
+      "attempts": 3,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 2,
+        "attempts": 3,
         "gate": "REAL_PARSER_BLOCKED",
         "parser": {
           "executionMode": "real-live-parser",
@@ -1577,13 +1577,21 @@
             },
             {
               "canonicalId": "miyorare:inventory-en:ARCRELIGHT",
+              "chapterTraversal": false,
+              "detailsTraversal": false,
+              "errors": 0,
+              "failureMessage": "java.lang.reflect.InvocationTargetException",
+              "failureType": "java.lang.reflect.InvocationTargetException",
+              "failures": 1,
               "locator": "src/en/arcrelight",
-              "parserExecution": false,
+              "pageExtraction": false,
+              "parserExecution": true,
               "provider": "keiyoushi",
-              "reason": "JUNIT_SUITE_MISSING",
               "resultsDir": "/home/runner/work/Miyorare-Source-Packs/Miyorare-Source-Packs/_upstream/keiyoushi/src/en/arcrelight/build/test-results/testDebugUnitTest",
+              "skipped": 0,
               "status": "FAIL",
-              "testClass": "compatibilityfarm.AutoLive_keiyoushi_02eeb333b6c5"
+              "testClass": "compatibilityfarm.AutoLive_keiyoushi_02eeb333b6c5",
+              "tests": 1
             }
           ],
           "selectedProviders": []
@@ -1631,19 +1639,19 @@
           ]
         }
       },
-      "evidenceSha256": "e6ef8a3339c5e82c572dbc096d2c5e7e63d089b4ea348a72504d5e5265897858",
-      "failureCategory": "SOURCE_PARSER_FAILURE",
-      "lastCheckedAt": "2026-11-13T03:02:35Z",
-      "lifetimeAttempts": 4,
-      "nextEligibleAt": "2026-11-14T03:02:35Z",
+      "evidenceSha256": "f7cb9084ac1ac3105e51a48150b4627fc4d6782a9fe857ea52576f605f0c03bd",
+      "failureCategory": "REFLECTION_WRAPPER",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 5,
+      "nextEligibleAt": "2026-12-26T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
         "appliedHours": 24,
-        "baseHours": 12,
+        "baseHours": 6,
         "baselineReset": false,
         "genericFailThresholdAutoHold": false,
-        "maxHours": 72,
+        "maxHours": 24,
         "mode": "CATEGORY_BACKOFF",
         "version": 1
       },
@@ -1654,7 +1662,7 @@
         "gekkoushi": "9aa770b7cb699c6385f574f13710990e17ef5517",
         "keiyoushi": "23345ef345e3b20d7fcc0b5d8fdc922d025af47f"
       },
-      "workflowRunId": "43355683494"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-en:ARENASCANS": {
       "adapterFamily": "keiyoushi-native",
@@ -22047,48 +22055,17 @@
       "workflowRunId": "39509899785"
     },
     "miyorare:inventory-en:MANGA1ST": {
-      "adapterFamily": "madara",
+      "adapterFamily": "unclassified",
       "approvalState": "NOT_READY",
-      "attempts": 2,
+      "attempts": 3,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 2,
-        "gate": "REAL_PARSER_BLOCKED",
-        "parser": {
-          "executionMode": "real-live-parser",
+        "attempts": 3,
+        "profile": {
           "gate": "FAIL",
           "heldProviders": [
             "gekkoushi"
           ],
-          "memberships": [
-            {
-              "canonicalId": "miyorare:inventory-en:MANGA1ST",
-              "chapterTraversal": false,
-              "detailsTraversal": false,
-              "errors": 0,
-              "failureMessage": "org.opentest4j.AssertionFailedError: live browse returned no manga; lastFailure=ParseException ==> expected: <true> but was: <false>",
-              "failureType": "org.opentest4j.AssertionFailedError",
-              "failures": 1,
-              "fqcn": "tsuki.site.madara.en.Manga1st",
-              "fqcnCandidates": [
-                "tsuki.site.madara.en.Manga1st"
-              ],
-              "locator": "src/main/kotlin/tsuki/site/madara/en/Manga1st.kt",
-              "pageExtraction": false,
-              "parserExecution": true,
-              "provider": "gekkoushi",
-              "resultsDir": "/home/runner/work/Miyorare-Source-Packs/Miyorare-Source-Packs/_upstream/gekkoushi/build/test-results/test",
-              "skipped": 0,
-              "status": "FAIL",
-              "testClass": "compatibilityfarm.AutoLive_gekkoushi_107034afca9c",
-              "tests": 1
-            }
-          ],
-          "selectedProviders": []
-        },
-        "profile": {
-          "gate": "PASS",
-          "heldProviders": [],
           "memberships": [
             {
               "authType": "NO_AUTH",
@@ -22097,34 +22074,32 @@
               "family": "madara",
               "locator": "src/main/kotlin/tsuki/site/madara/en/Manga1st.kt",
               "probe": {
-                "httpStatus": 200,
-                "reachable": true,
+                "detail": "URLError",
+                "reachable": false,
                 "url": "https://manga1st.online/"
               },
               "probeHost": "manga1st.online",
-              "profilePass": true,
+              "profilePass": false,
               "provider": "gekkoushi",
               "upstreamBrokenReason": null
             }
           ],
-          "selectedProviders": [
-            "gekkoushi"
-          ]
+          "selectedProviders": []
         }
       },
-      "evidenceSha256": "e3f597e0823759f6b4ba4c3c4f15b7dd4bead82b450975b6fa5dc1c0e45a274d",
-      "failureCategory": "SOURCE_PARSER_FAILURE",
-      "lastCheckedAt": "2026-11-12T22:49:16Z",
-      "lifetimeAttempts": 2,
-      "nextEligibleAt": "2026-11-13T22:49:16Z",
+      "evidenceSha256": "9c2843a30f17ef917cfcdea4d9a71c72d7e4398a810cc3ff19e391fb265763c1",
+      "failureCategory": "NETWORK_TRANSIENT",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 3,
+      "nextEligibleAt": "2026-12-26T05:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
-        "appliedHours": 24,
-        "baseHours": 12,
+        "appliedHours": 8,
+        "baseHours": 2,
         "baselineReset": false,
         "genericFailThresholdAutoHold": false,
-        "maxHours": 72,
+        "maxHours": 24,
         "mode": "CATEGORY_BACKOFF",
         "version": 1
       },
@@ -22134,7 +22109,7 @@
       "testedVersions": {
         "gekkoushi": "9aa770b7cb699c6385f574f13710990e17ef5517"
       },
-      "workflowRunId": "43322680748"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-en:MANGA4LIFE": {
       "adapterFamily": "unclassified",
@@ -22280,10 +22255,10 @@
     "miyorare:inventory-en:MANGABALLENGLISH": {
       "adapterFamily": "custom-rest-json",
       "approvalState": "NOT_READY",
-      "attempts": 2,
+      "attempts": 3,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 2,
+        "attempts": 3,
         "gate": "REAL_PARSER_BLOCKED",
         "parser": {
           "executionMode": "real-live-parser",
@@ -22346,15 +22321,15 @@
           ]
         }
       },
-      "evidenceSha256": "32cc4dd068ccc61e9b4f87f0597c64b4e789922016f1d6f7a61f3ab6227df4ad",
+      "evidenceSha256": "4a91bf659de30efc66a868b7ea633a592267b3c96b460f8bfd54c23a3686e79e",
       "failureCategory": "SOURCE_PARSER_FAILURE",
-      "lastCheckedAt": "2026-11-12T22:49:16Z",
-      "lifetimeAttempts": 2,
-      "nextEligibleAt": "2026-11-13T22:49:16Z",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 3,
+      "nextEligibleAt": "2026-12-27T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
-        "appliedHours": 24,
+        "appliedHours": 48,
         "baseHours": 12,
         "baselineReset": false,
         "genericFailThresholdAutoHold": false,
@@ -22368,7 +22343,7 @@
       "testedVersions": {
         "uma": "52185ec4faada143f57dcfb41c6fa49aa346b4db"
       },
-      "workflowRunId": "43322680748"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-en:MANGABAT": {
       "adapterFamily": "gekkoushi-native",
@@ -22570,10 +22545,10 @@
     "miyorare:inventory-en:MANGABAY": {
       "adapterFamily": "custom-paged-form-api",
       "approvalState": "NOT_READY",
-      "attempts": 2,
+      "attempts": 3,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 2,
+        "attempts": 3,
         "gate": "REAL_PARSER_BLOCKED",
         "parser": {
           "executionMode": "real-live-parser",
@@ -22622,15 +22597,15 @@
           ]
         }
       },
-      "evidenceSha256": "d23171fbf4d6500d99d4129fbe8b2a195f7abe85c222e0059151381c77a787a5",
+      "evidenceSha256": "2b4d4af2cf211aff7e2cba07a9edef390351891790be7d1ad184e355b394df9a",
       "failureCategory": "PARSER_EVIDENCE_MISSING",
-      "lastCheckedAt": "2026-11-13T03:02:35Z",
-      "lifetimeAttempts": 2,
-      "nextEligibleAt": "2026-11-13T15:02:35Z",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 3,
+      "nextEligibleAt": "2026-12-26T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
-        "appliedHours": 12,
+        "appliedHours": 24,
         "baseHours": 6,
         "baselineReset": false,
         "genericFailThresholdAutoHold": false,
@@ -22644,7 +22619,7 @@
       "testedVersions": {
         "keiyoushi": "23345ef345e3b20d7fcc0b5d8fdc922d025af47f"
       },
-      "workflowRunId": "43355683494"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-en:MANGABEE": {
       "adapterFamily": "madara",
@@ -56759,10 +56734,10 @@
     "miyorare:inventory-id:AINZSCANSID": {
       "adapterFamily": "unclassified",
       "approvalState": "NOT_READY",
-      "attempts": 7,
+      "attempts": 8,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 7,
+        "attempts": 8,
         "profile": {
           "gate": "FAIL",
           "heldProviders": [
@@ -56789,11 +56764,11 @@
           "selectedProviders": []
         }
       },
-      "evidenceSha256": "91448fedf2a44cb50ffddb26e1cc9c5aec9846bd078745c9a3dfc0e14b009cf6",
+      "evidenceSha256": "df0349d7a4afd18f18cb93e89f417a2321a992574cc5b72bb5a4c11b6ceb90cd",
       "failureCategory": "NETWORK_TRANSIENT",
-      "lastCheckedAt": "2026-12-19T20:40:59Z",
-      "lifetimeAttempts": 9,
-      "nextEligibleAt": "2026-12-20T20:40:59Z",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 10,
+      "nextEligibleAt": "2026-12-26T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
@@ -56811,7 +56786,7 @@
       "testedVersions": {
         "keiyoushi": "23345ef345e3b20d7fcc0b5d8fdc922d025af47f"
       },
-      "workflowRunId": "50536460577"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-id:ALAWALE": {
       "adapterFamily": "custom-rest-json",
@@ -57014,10 +56989,10 @@
     "miyorare:inventory-id:APKOMIK": {
       "adapterFamily": "multi-provider",
       "approvalState": "NOT_READY",
-      "attempts": 7,
+      "attempts": 8,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 7,
+        "attempts": 8,
         "gate": "REAL_PARSER_BLOCKED",
         "parser": {
           "executionMode": "real-live-parser",
@@ -57052,21 +57027,13 @@
             },
             {
               "canonicalId": "miyorare:inventory-id:APKOMIK",
-              "chapterTraversal": false,
-              "detailsTraversal": false,
-              "errors": 0,
-              "failureMessage": "java.lang.UnsatisfiedLinkError: no zstd-kmp in java.library.path: /usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib:/home/runner/work/Miyorare-Source-Packs/Miyorare-Source-Packs/_upstream/keiyoushi/src/id/komikav/src/testDebug/jniLibs:/home/runner/work/Miyorare-Source-Packs/Miyorare-Source-Packs/_upstream/keiyoushi/src/id/komikav/src/test/jniLibs",
-              "failureType": "java.lang.UnsatisfiedLinkError",
-              "failures": 1,
               "locator": "src/id/komikav",
-              "pageExtraction": false,
-              "parserExecution": true,
+              "parserExecution": false,
               "provider": "keiyoushi",
+              "reason": "JUNIT_SUITE_MISSING",
               "resultsDir": "/home/runner/work/Miyorare-Source-Packs/Miyorare-Source-Packs/_upstream/keiyoushi/src/id/komikav/build/test-results/testDebugUnitTest",
-              "skipped": 0,
               "status": "FAIL",
-              "testClass": "compatibilityfarm.AutoLive_keiyoushi_7acca83f81bc",
-              "tests": 1
+              "testClass": "compatibilityfarm.AutoLive_keiyoushi_7acca83f81bc"
             },
             {
               "canonicalId": "miyorare:inventory-id:APKOMIK",
@@ -57156,19 +57123,19 @@
           ]
         }
       },
-      "evidenceSha256": "0eb1e2b2ccd72caeac1845a93a0b2fdd219f60ccda7fe5d1438aa787f616d236",
-      "failureCategory": "NATIVE_DEPENDENCY",
-      "lastCheckedAt": "2026-12-19T20:40:59Z",
-      "lifetimeAttempts": 9,
-      "nextEligibleAt": "2026-12-20T20:40:59Z",
+      "evidenceSha256": "b77547bea40407e26d47ee9d6a009ff46216f3708e63887a6cfcbbb16b487092",
+      "failureCategory": "SOURCE_PARSER_FAILURE",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 10,
+      "nextEligibleAt": "2026-12-28T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
-        "appliedHours": 24,
-        "baseHours": 6,
+        "appliedHours": 72,
+        "baseHours": 12,
         "baselineReset": false,
         "genericFailThresholdAutoHold": false,
-        "maxHours": 24,
+        "maxHours": 72,
         "mode": "CATEGORY_BACKOFF",
         "version": 1
       },
@@ -57180,7 +57147,7 @@
         "keiyoushi": "23345ef345e3b20d7fcc0b5d8fdc922d025af47f",
         "uma": "52185ec4faada143f57dcfb41c6fa49aa346b4db"
       },
-      "workflowRunId": "50536460577"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-id:ARLAS": {
       "adapterFamily": "unclassified",
@@ -67620,10 +67587,10 @@
     "miyorare:inventory-id:SEKAIKOMIK": {
       "adapterFamily": "manga-reader-plus-api",
       "approvalState": "NOT_READY",
-      "attempts": 7,
+      "attempts": 8,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 7,
+        "attempts": 8,
         "gate": "REAL_PARSER_BLOCKED",
         "parser": {
           "executionMode": "real-live-parser",
@@ -67683,11 +67650,11 @@
           ]
         }
       },
-      "evidenceSha256": "ff7e623db033995955f1d1544303e12cd2eff6ab9850d946a0d3ee796c65d66a",
+      "evidenceSha256": "be1a7001c305580b552aac62e8af2829153da87c338c5adf2bac4003c1a038ea",
       "failureCategory": "SOURCE_PARSER_FAILURE",
-      "lastCheckedAt": "2026-12-19T17:48:03Z",
-      "lifetimeAttempts": 7,
-      "nextEligibleAt": "2026-12-22T17:48:03Z",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 8,
+      "nextEligibleAt": "2026-12-28T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
@@ -67705,7 +67672,7 @@
       "testedVersions": {
         "gekkoushi": "9aa770b7cb699c6385f574f13710990e17ef5517"
       },
-      "workflowRunId": "50518751790"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-id:SEKTEDOUJIN": {
       "adapterFamily": "multi-provider",
@@ -68098,10 +68065,10 @@
     "miyorare:inventory-id:SHIRAKAMI": {
       "adapterFamily": "manga-reader-plus-api",
       "approvalState": "NOT_READY",
-      "attempts": 7,
+      "attempts": 8,
       "authType": "NO_AUTH",
       "evidence": {
-        "attempts": 7,
+        "attempts": 8,
         "gate": "REAL_PARSER_BLOCKED",
         "parser": {
           "executionMode": "real-live-parser",
@@ -68162,11 +68129,11 @@
           ]
         }
       },
-      "evidenceSha256": "d493dd44e5aa17fbca429568ba5b536cfe659c812f614a72e507341900aac29b",
+      "evidenceSha256": "84873495d28231436452ec6adeb6cb4bbdbd6108d2c08c3f4e7dce758e9d335a",
       "failureCategory": "SOURCE_PARSER_FAILURE",
-      "lastCheckedAt": "2026-12-19T17:48:03Z",
-      "lifetimeAttempts": 7,
-      "nextEligibleAt": "2026-12-22T17:48:03Z",
+      "lastCheckedAt": "2026-12-25T21:44:07Z",
+      "lifetimeAttempts": 8,
+      "nextEligibleAt": "2026-12-28T21:44:07Z",
       "ownerActionRequired": false,
       "publishEligible": false,
       "retryPolicy": {
@@ -68184,7 +68151,7 @@
       "testedVersions": {
         "gekkoushi": "9aa770b7cb699c6385f574f13710990e17ef5517"
       },
-      "workflowRunId": "50518751790"
+      "workflowRunId": "51851725192"
     },
     "miyorare:inventory-id:SHIRODOUJIN": {
       "adapterFamily": "multi-provider",
@@ -70291,5 +70258,5 @@
       "workflowRunId": "50570185377"
     }
   },
-  "updatedAt": "2026-12-25T16:44:44Z"
+  "updatedAt": "2026-12-25T21:44:07Z"
 }
