@@ -86,7 +86,7 @@ jobs:
           print(f"count={data['count']}")
           PY
 
-      - name: Apply owner approval atomically
+      - name: Prepare and validate consistent owner approval
         if: steps.plan.outputs.count != '0'
         shell: bash
         run: |
@@ -99,7 +99,10 @@ jobs:
             --approved-by "$GITHUB_ACTOR:$GITHUB_ACTOR_ID" \
             --approved-at "$approved_at" \
             --approval-run-id "$GITHUB_RUN_ID" \
-            --receipt farm/automation/last-source-onboarding-approval.json
+            --receipt farm/automation/last-source-onboarding-approval.json \
+            --families farm/compatibility/parser-families.json \
+            --harness-root farm/compatibility/harness \
+            --validator farm/tools/parser_family_plan.py
 
       - name: Refuse stale approval commit
         if: steps.plan.outputs.count != '0'
@@ -120,12 +123,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Recheck the actual checkout before staging the single Farm commit.
+          python3 farm/tools/parser_family_plan.py \
+            --registry farm/compatibility/source-registry.json \
+            --families farm/compatibility/parser-families.json validate
           git -C farm config user.name 'github-actions[bot]'
           git -C farm config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C farm add \
             compatibility/source-registry.json \
             automation/pending-worker-state.json \
-            automation/last-source-onboarding-approval.json
+            automation/last-source-onboarding-approval.json \
+            compatibility/parser-families.json \
+            compatibility/harness
+          mapfile -t changed < <(git -C farm diff --cached --name-only)
+          for path in "${changed[@]}"; do
+            case "$path" in
+              compatibility/source-registry.json|automation/pending-worker-state.json|automation/last-source-onboarding-approval.json|compatibility/parser-families.json|compatibility/harness/*) ;;
+              *) echo "::error::Unexpected staged approval path: $path"; exit 1 ;;
+            esac
+          done
           git -C farm diff --cached --quiet && {
             echo "Approval produced no authoritative state change." >&2
             exit 1

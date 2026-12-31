@@ -6,6 +6,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -170,7 +175,7 @@ def validate_ready_source(
         if parser_item is None or not _full_parser_pass(parser_item):
             raise ValueError(f"{canonical_id} {provider} parser traversal incomplete")
         tested_sha = tested.get(provider)
-        if not isinstance(tested_sha, str) or len(tested_sha) != 40:
+        if not isinstance(tested_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", tested_sha):
             raise ValueError(f"{canonical_id} {provider} tested SHA invalid")
         if provider_baselines.get(provider) != tested_sha:
             raise ValueError(f"{canonical_id} {provider} provider baseline moved after test")
@@ -316,6 +321,129 @@ def apply(
     return registry, state, receipt | {"summary": summary}
 
 
+def _validate_farm(
+    validator: Path, registry: Path, families: Path, harness_root: Path,
+) -> None:
+    # Use the planner from the pinned authoritative Farm checkout, not a second validator.
+    subprocess.run(
+        [sys.executable, str(validator), "--registry", str(registry),
+         "--families", str(families), "--harness-root", str(harness_root), "validate"],
+        check=True,
+    )
+
+
+def apply_with_coverage(args: argparse.Namespace) -> None:
+    """Prepare one consistent approval snapshot before writing the disposable Farm checkout.
+
+    The workflow publishes these files together in a single guarded Git commit.
+    A failed validation or local write must never reach that commit/push boundary.
+    """
+    from source_parser_coverage_backfill import backfill
+
+    registry_path = Path(args.registry)
+    state_path = Path(args.state)
+    families_path = Path(args.families)
+    harness_root = Path(args.harness_root)
+    validator = Path(args.validator)
+
+    # Do not use approval as an implicit repair of historical ACTIVE coverage.
+    _validate_farm(validator, registry_path, families_path, harness_root)
+    registry, state, receipt = apply(
+        load(registry_path), load(state_path), load(args.plan),
+        args.approved_by, args.approved_at, args.approval_run_id,
+    )
+    families = load(families_path)
+    approved_ids = set(receipt["summary"]["canonicalIds"])
+    newly_active = [source for source in registry["sources"]
+                    if source["canonicalId"] in approved_ids]
+
+    declared = {}
+    class_owners = {}
+    family_ids = set()
+    for family in families["families"]:
+        family_ids.add(family["id"])
+        for member in family["members"]:
+            key = (family["provider"], member["canonicalId"])
+            declared[key] = (family, member)
+            class_owners.setdefault((key[0], member["testClass"]), set()).add(key)
+
+    # Check exact evidence classes before the generator can construct a file path.
+    # A class may not be reused for a different newly activated membership.
+    expected = 0
+    for source in newly_active:
+        canonical_id = source["canonicalId"]
+        rows = state["sources"][canonical_id]["evidence"]["parser"]["memberships"]
+        for provider in source["providers"]:
+            matches = [row for row in rows if row.get("provider") == provider]
+            if len(matches) != 1:
+                raise ValueError(f"{canonical_id}@{provider}: ambiguous parser evidence")
+            test_class = matches[0].get("testClass")
+            if not isinstance(test_class, str) or not re.fullmatch(
+                r"compatibilityfarm\.[A-Za-z_][A-Za-z0-9_]*", test_class
+            ):
+                raise ValueError(f"{canonical_id}@{provider}: invalid evidence testClass")
+            key = (provider, canonical_id)
+            owners = class_owners.setdefault((provider, test_class), set())
+            if owners - {key}:
+                raise ValueError(f"{canonical_id}@{provider}: harness testClass collision")
+            owners.add(key)
+            expected += 1
+
+    with tempfile.TemporaryDirectory(prefix="source-approval-") as temp:
+        root = Path(temp)
+        staged_registry = root / "source-registry.json"
+        staged_families = root / "parser-families.json"
+        staged_harness = root / "harness"
+        shutil.copytree(harness_root, staged_harness)
+
+        # Generate coverage for ALL newly approved memberships, including previously
+        # declared PENDING memberships, without backfilling unrelated ACTIVE sources.
+        # The recovery engine checks approved evidence, version binding and exact
+        # existing harness bytes; it remains the only generator.
+        generated = {"families": []}
+        report = backfill(
+            {"sources": newly_active}, state, generated, staged_harness,
+            expected_missing_count=expected,
+        )
+        if report["addedMembershipCount"] != expected or report["remainingMissingCount"] != 0:
+            raise ValueError("approval coverage materialization incomplete")
+
+        for family in generated["families"]:
+            member = family["members"][0]
+            key = (family["provider"], member["canonicalId"])
+            if key in declared:
+                old_family, old_member = declared[key]
+                if (old_member.get("testClass") != member["testClass"]
+                        or old_member.get("module") != member.get("module")
+                        or old_family["runner"] != family["runner"]
+                        or old_family["registryAdapterFamily"] != family["registryAdapterFamily"]):
+                    raise ValueError(f"{key}: existing parser declaration conflicts with approved evidence")
+                continue
+            if family["id"] in family_ids:
+                raise ValueError(f"parser family ID collision: {family['id']}")
+            families["families"].append(family)
+            family_ids.add(family["id"])
+
+        save(staged_registry, registry)
+        save(staged_families, families)
+        _validate_farm(validator, staged_registry, staged_families, staged_harness)
+
+        # Preserve existing harnesses byte-for-byte. Only new generated files
+        # are copied out after complete candidate validation has succeeded.
+        for path in sorted(staged_harness.rglob("*.kt")):
+            target = harness_root / path.relative_to(staged_harness)
+            if target.exists():
+                if target.read_bytes() != path.read_bytes():
+                    raise ValueError(f"existing harness changed during approval: {target}")
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+        save(registry_path, registry)
+        save(state_path, state)
+        save(args.receipt, receipt)
+        save(families_path, families)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -333,25 +461,16 @@ def main() -> int:
     a.add_argument("--approved-at", required=True)
     a.add_argument("--approval-run-id", required=True)
     a.add_argument("--receipt", required=True)
+    a.add_argument("--families", required=True)
+    a.add_argument("--harness-root", required=True)
+    a.add_argument("--validator", required=True)
 
     args = parser.parse_args()
     if args.command == "plan":
         save(args.output, plan(load(args.registry), load(args.state)))
         return 0
 
-    registry = load(args.registry)
-    state = load(args.state)
-    updated_registry, updated_state, receipt = apply(
-        registry,
-        state,
-        load(args.plan),
-        args.approved_by,
-        args.approved_at,
-        args.approval_run_id,
-    )
-    save(args.registry, updated_registry)
-    save(args.state, updated_state)
-    save(args.receipt, receipt)
+    apply_with_coverage(args)
     return 0
 
 
